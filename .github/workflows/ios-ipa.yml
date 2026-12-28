@@ -1,0 +1,44 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches:
+      - special-guacamole
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build iOS app
+        run: |
+          xcodebuild \
+            -project Afterfield.xcodeproj \
+            -target Afterfield \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/Afterfield.app"
+          test -d "$APP_PATH"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          mkdir -p dist/Payload
+          ditto "$APP_PATH" dist/Payload/Afterfield.app
+          cd dist
+          /usr/bin/ditto -c -k --sequesterRsrc Payload Afterfield-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Afterfield-unsigned-ipa
+          path: dist/Afterfield-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
