@@ -34,7 +34,8 @@ jobs:
           mkdir -p dist/Payload
           ditto "$APP_PATH" dist/Payload/Afterfield.app
           cd dist
-          /usr/bin/ditto -c -k --sequesterRsrc Payload Afterfield-unsigned.ipa
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload Afterfield-unsigned.ipa
+          /usr/bin/unzip -Z1 Afterfield-unsigned.ipa | grep -Fxq 'Payload/Afterfield.app/Info.plist'
 
       - uses: actions/upload-artifact@v4
         with:
