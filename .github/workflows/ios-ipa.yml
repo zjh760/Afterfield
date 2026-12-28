@@ -19,7 +19,7 @@ jobs:
         run: |
           xcodebuild \
             -project Afterfield.xcodeproj \
-            -target Afterfield \
+            -scheme Afterfield \
             -sdk iphoneos \
             -configuration Release \
             -derivedDataPath build \
