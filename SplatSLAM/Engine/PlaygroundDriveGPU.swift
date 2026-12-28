@@ -131,7 +131,14 @@ extension PlaygroundGPU {
         pass.depthAttachment.storeAction = .dontCare
         guard let e = commandBuffer.makeRenderCommandEncoder(descriptor: pass) else { return false }
         let ground = car.shadowHeight
-        let shade = ground.map { max(0,1-max(0,car.position.y-$0)/(0.12*car.scale))*0.34 } ?? 0
+        let shade: Float
+        if let ground = ground {
+            let heightAboveGround = max(0, car.position.y - ground)
+            let falloff = max(0, 1 - heightAboveGround / (0.12 * car.scale))
+            shade = falloff * 0.34
+        } else {
+            shade = 0
+        }
         var uniforms = PlaygroundCarUniforms(centerSteer: SIMD4(car.position,car.steeringAngle),
                                             rotation: car.bodyRotation.vector, spin: car.spin,
                                             shadow: SIMD4(ground ?? car.position.y,shade,car.scale,0))

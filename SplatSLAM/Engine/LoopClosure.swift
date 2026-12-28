@@ -300,9 +300,20 @@ enum LoopPoseGraph {
                 // A += J^T Info J, b -= J^T Info r
                 var infoJ: [[Double]] = []
                 for (_, col) in cols {
-                    infoJ.append((0..<6).map { r in (0..<6).reduce(0) { $0 + e.info[r * 6 + $1] * col[$1] } })
+                    var product = [Double](repeating: 0, count: 6)
+                    for r in 0..<6 {
+                        for c in 0..<6 {
+                            product[r] += e.info[r * 6 + c] * col[c]
+                        }
+                    }
+                    infoJ.append(product)
                 }
-                let infoR = (0..<6).map { r in (0..<6).reduce(0) { $0 + e.info[r * 6 + $1] * r0[$1] } }
+                var infoR = [Double](repeating: 0, count: 6)
+                for r in 0..<6 {
+                    for c in 0..<6 {
+                        infoR[r] += e.info[r * 6 + c] * r0[c]
+                    }
+                }
                 for (a, (ia, colA)) in cols.enumerated() {
                     _ = a
                     b[ia] -= (0..<6).reduce(0) { $0 + colA[$1] * infoR[$1] }
